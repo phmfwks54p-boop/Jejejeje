@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Message: Aaisha Has Awakened!</title>
+    <style>
+        /* --- CORE SYSTEM STYLES --- */
+        :root {
+            --bg-color: #040711;
+            --container-bg: #0b1126;
+            --text-color: #d8e2ff;
+            --primary-accent: #38bdf8; 
+            --level-up-accent: #4ade80; 
+            --max-stat-accent: #a78bfa; 
+            --funny-stat-accent: #fbbf24; 
+            --quest-accent: #f43f5e; /* Pink/Red for Quests */
+            --border-color: #1e293b;
+            --font-main: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            overflow-x: hidden;
+            background-image: radial-gradient(var(--container-bg) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* --- THE VAULT STYLES --- */
+        #vault-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            background-color: var(--bg-color);
+            z-index: 1000;
+            transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+        }
+        
+        .vault-box {
+            border: 2px solid var(--primary-accent);
+            padding: 40px;
+            border-radius: 10px;
+            background: rgba(11, 17, 38, 0.9);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h2 { color: var(--primary-accent); text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px var(--primary-accent); }
+
+        input[type="password"] {
+            padding: 12px;
+            font-size: 18px;
+            background: #000;
+            border: 1px solid var(--border-color);
+            color: var(--primary-accent);
+            margin-bottom: 20px;
+            text-align: center;
+            outline: none;
+            width: 80%;
+            border-radius: 5px;
+        }
+
+        input[type="password"]:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+
+        button.unlock-btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            background: var(--primary-accent);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button.unlock-btn:hover {
+            box-shadow: 0 0 20px var(--primary-accent);
+        }
+
+        #error-msg {
+            color: #ef4444;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT STYLES --- */
+        #main-content {
+            display: none;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        .level-up-banner {
+            border: 2px solid var(--level-up-accent);
+            padding: 30px;
+            margin: 40px auto;
+            max-width: 650px;
+            box-shadow: 0 0 40px rgba(74, 222, 128, 0.3);
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(74, 222, 128, 0.1) 0%, transparent 100%);
+        }
+
+        .level-up-banner h1 { 
+            color: var(--level-up-accent); 
+            text-transform: uppercase; 
+            letter-spacing: 4px;
+            font-size: 2.8em;
+            margin-top: 0;
+            text-shadow: 0 0 15px var(--level-up-accent);
+        }
+        
+        /* Stats Section */
+        .stats-container {
+            max-width: 650px;
+            margin: 0 auto 50px auto;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 8px;
+            background: var(--container-bg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .stat-row {
+            margin-bottom: 25px;
+        }
+
+        .stat-name { font-weight: bold; margin-bottom: 5px; color: var(--primary-accent); font-size: 1.2em;}
+        .stat-desc { font-size: 0.85em; color: #94a3b8; margin-bottom: 8px; font-style: italic;}
+        
+        .stat-bar-bg {
+            width: 100%;
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            height: 22px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background-color: var(--primary-accent);
+            width: 0%; 
+            transition: width 2s ease-in-out;
+            box-shadow: 0 0 10px var(--primary-accent);
+        }
+
+        /* Stat Colors */
+        .stat-max { background-color: var(--max-stat-accent); box-shadow: 0 0 10px var(--max-stat-accent); }
+        .max-name { color: var(--max-stat-accent) !important; }
+        
+        .stat-funny { background-color: var(--funny-stat-accent); box-shadow: 0 0 10px var(--funny-stat-accent); }
+        .funny-name { color: var(--funny-stat-accent) !important; }
+
+        /* --- QUEST LOG SECTION (Replaced Photos) --- */
+        .quest-log-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 80px;
+            text-align: left;
+        }
+
+        .quest-card {
+            background: rgba(11, 17, 38, 0.7);
+            border-left: 4px solid var(--quest-accent);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 0 8px 8px 0;
+            padding: 25px;
+            margin-bottom: 30px;
+            opacity: 0; 
+            transform: translateX(-30px);
+            transition: all 0.8s ease-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .quest-card::before {
+            content: '[SYSTEM LOG]';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-color);
+            padding: 0 10px;
+            color: var(--quest-accent);
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .quest-card.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .quest-title {
+            color: #fff;
+            font-size: 1.4em;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .quest-desc {
+            color: #cbd5e1;
+            font-size: 1.1em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        .quest-reward {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--quest-accent);
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .level-up-banner h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- THE VAULT -->
+    <div id="vault-screen">
+        <div class="vault-box">
+            <h2>System Awakening</h2>
+            <p style="color: #94a3b8; margin-bottom: 30px;">[Attention Aditya] Enter system key to awake Player Aaisha:</p>
+            <input type="password" id="password-input" placeholder="Enter Secret Code">
+            <br>
+            <button class="unlock-btn" onclick="checkPassword()">Initialize</button>
+            <p id="error-msg">[Error] System Key Invalid. Access Denied.</p>
+        </div>
+    </div>
+
+    <!-- THE REVEAL -->
+    <div id="main-content">
+        
+        <div class="level-up-banner">
+            <h1>Level Up!</h1>
+            <h2 style="color: #e2e8f0;">Player: Aaisha</h2>
+            <p style="font-size: 1.3em; color: var(--level-up-accent);">[System Notification] You have reached Level [INSERT_AGE].</p>
+        </div>
+
+        <div class="stats-container">
+            <h3 style="text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-top: 0; color: #fff;">Player Status: Awakened</h3>
+            
+            <div class="stat-row">
+                <div class="stat-name">Aura of Radiance (Ethereal Tier)</div>
+                <div class="stat-desc">Emits a natural glow that blinds the System and temporarily stuns Aditya (100% proc rate).</div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" id="stat1"></div></div>
+            </div>
+            
+            <div class="stat-row">
+                <div class="stat-name funny-name">Snack Stealing (Stealth Class)</div>
+                <div class="stat-desc">Claims she "isn't hungry" but successfully steals 80% of Aditya's fries with untraceable speed.</div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill stat-funny" id="stat2"></div></div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-name">Sanctuary Domain (Ultimate Healing)</div>
+                <div class="stat-desc">One smile or hug instantly refills Aditya’s HP, dispels all "Bad Day" debuffs, and gives a 200% happiness buff.</div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" id="stat3"></div></div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-name funny-name">Time Distortion Magic (Archmage)</div>
+                <div class="stat-desc">Possesses the unique ability to turn "I'll be ready in 5 minutes" into a full one-hour side quest.</div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill stat-funny" id="stat4"></div></div>
+            </div>
+
+            <div class="stat-row">
+                <div class="stat-name max-name">Heart Thief (Shadow Monarch Level)</div>
+                <div class="stat-desc">Stole Aditya's heart with zero effort and permanently locked it in her inventory.</div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill stat-max" id="stat5"></div></div>
+            </div>
+        </div>
+
+        <h2 style="color: var(--quest-accent); margin-top: 70px; font-size: 1.8em; text-transform: uppercase; letter-spacing: 1px;">[ Quest History & Achievements ]</h2>
+        <p style="margin-bottom: 50px; color: #94a3b8;">[System] Analyzing past cleared logs (scroll down)...</p>
+
+        <div class="quest-log-container">
+            
+            <!-- Quest 1 -->
+            <div class="quest-card">
+                <div class="quest-title">Achievement Unlocked: The Auto-Rickshaw Escapade</div>
+                <div class="quest-desc">"Get in loser, we're going on a side quest!" Survived a random, chaotic auto-rickshaw ride while completely blinding the System with your effortless beauty.</div>
+                <div class="quest-reward">Reward: +1000 EXP & Aditya's Undivided Attention</div>
+            </div>
+
+            <!-- Quest 2 -->
+            <div class="quest-card">
+                <div class="quest-title">Item Discovered: Bouquet of Charisma</div>
+                <div class="quest-desc">You successfully obtained and equipped the floral bouquet. Warning: The resulting smile caused a massive critical hit directly to Aditya's heart.</div>
+                <div class="quest-reward">Status Effect Triggered: Aditya Permastunned</div>
+            </div>
+
+            <!-- Quest 3 -->
+            <div class="quest-card">
+                <div class="quest-title">System Event: Destined Lover Algorithm</div>
+                <div class="quest-desc">Even the random social media filters and algorithms confirmed what was already known: you are my ultimate S-Rank drop.</div>
+                <div class="quest-reward">Reward: Destiny Title Unlocked 💍</div>
+            </div>
+
+            <!-- Quest 4 -->
+            <div class="quest-card">
+                <div class="quest-title">Skill Acquired: Mind Control (Passive)</div>
+                <div class="quest-desc">Scanning for Aditya's nonsense... Target acquired. You unlocked the ability to make me do whatever you want just by looking at me with those eyes.</div>
+                <div class="quest-reward">Success Rate: 100%</div>
+            </div>
+
+             <!-- Final Birthday Message -->
+             <div class="quest-card" style="border-left-color: var(--level-up-accent);">
+                <div class="quest-title" style="color: var(--level-up-accent);">New Main Scenario Quest: Another Year</div>
+                <div class="quest-desc">Happy Birthday, Aaisha! Thank you for letting me be your Player 2. I can't wait to clear more levels of life with you. I love you.</div>
+                <div class="quest-reward" style="color: var(--level-up-accent); background: rgba(74, 222, 128, 0.1); border-color: var(--level-up-accent);">Objective: Have the best day ever.</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // --- VAULT LOGIC (Password: aaishaadi) ---
+        function checkPassword() {
+            const input = document.getElementById("password-input").value;
+            const correctPassword = "aaishaadi"; 
+
+            if(input.toLowerCase() === correctPassword) {
+                const vault = document.getElementById("vault-screen");
+                vault.style.opacity = "0";
+                vault.style.transform = "scale(0.8)";
+                
+                setTimeout(() => {
+                    vault.style.display = "none";
+                    document.getElementById("main-content").style.display = "block";
+                    
+                    setTimeout(() => {
+                        document.getElementById("stat1").style.width = "99%";
+                        document.getElementById("stat2").style.width = "80%";
+                        document.getElementById("stat3").style.width = "100%";
+                        document.getElementById("stat4").style.width = "95%";
+                        document.getElementById("stat5").style.width = "100%";
+                    }, 500);
+                }, 1000);
+            } else {
+                document.getElementById("error-msg").style.display = "block";
+            }
+        }
+
+        document.getElementById("password-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkPassword();
+            }
+        });
+
+        // --- QUEST LOG SCROLL ANIMATION ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        const cards = document.querySelectorAll('.quest-card');
+        cards.forEach(card => observer.observe(card));
+    </script>
+</body>
+</html>
